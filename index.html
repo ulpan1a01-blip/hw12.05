@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; transition: 0.3s; }
+    
+    body {
+      font-family: sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), 
+                  url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200') no-repeat center center/cover;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 60px;
+    }
+
+    body.night-mode {
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                  url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=1200') no-repeat center center/cover;
+    }
+
+    .main-clock { max-width: 800px; }
+    
+    .greeting {
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .time-display {
+      font-size: 120px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: baseline;
+    }
+    
+    .timezone-abbr {
+      font-size: 32px;
+      font-weight: 300;
+      margin-left: 20px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .location {
+      font-size: 24px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-top: 20px;
+    }
+
+    .details-panel {
+      background: rgba(255, 255, 255, 0.85);
+      color: #000;
+      backdrop-filter: blur(10px);
+      margin: 40px -60px -60px -60px;
+      padding: 60px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px 80px;
+    }
+
+    body.night-mode .details-panel {
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+    }
+
+    .stat-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-right: 1px solid rgba(0,0,0,0.1);
+      padding-right: 40px;
+    }
+    
+    .stat-box:nth-child(2n) { border: none; padding-right: 0; }
+    body.night-mode .stat-box { border-color: rgba(255,255,255,0.1); }
+
+    .stat-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #666;
+    }
+    body.night-mode .stat-label { color: #aaa; }
+
+    .stat-value { font-size: 40px; font-weight: bold; }
+  </style>
+</head>
+<body>
+    <div class="main-clokc">
+        <div class="greeting">
+            <span id="greeting-icon">☀️</span>
+            <span id="greeting-text">Good morning, it's currently</span>
+        </div>
+        <div class="time-display">
+            <span id="time">00:00</span>
+            <span id="timezone-abbr" class="timezone-abbr">ALMT</span>
+        </div>
+        <div class="location">Taraz, KZ</div>
+    </div>
+
+    <div class="details-panel">
+    <div class="stat-box">
+            <div class="stat-label">Current Timezone</div>
+            <div class="stat-value">Asia/Almaty</div>
+    </div>
+    <div class="stat-box">
+            <div class="stat-label">Day of the week</div>
+            <div class="stat-value" id="day-of-week">-</div>
+    </div>
+    <div class="stat-box">
+            <div class="stat-label">Day of the year</div>
+            <div class="stat-value" id="day-of-year">-</div>
+    </div>
+    <div class="stat-box">
+            <div class="stat-label">Week number</div>
+            <div class="stat-value" id="week-number">-</div>
+    </div>
+    </div>
+
+ <script>
+    const timeEl = document.getElementById('time');
+    const greetingTextEl = document.getElementById('greeting-text');
+    const greetingIconEl = document.getElementById('greeting-icon');
+    
+    const dayOfWeekEl = document.getElementById('day-of-week');
+    const dayOfYearEl = document.getElementById('day-of-year');
+    const weekNumberEl = document.getElementById('week-number');
+
+    function updateClock() {
+      const now = new Date();
+
+      const options = { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit', hour12: false };
+      const timeString = now.toLocaleTimeString('ru-RU', options);
+      timeEl.innerText = timeString;
+
+      const currentHour = now.getHours();
+
+      if (currentHour >= 5 && currentHour < 18) {
+        greetingTextEl.innerText = currentHour < 12 ? "Good morning, it's currently" : "Good afternoon, it's currently";
+        greetingIconEl.innerText = "☀️";
+        document.body.classList.remove('night-mode');
+      } else {
+        greetingTextEl.innerText = "Good evening, it's currently";
+        greetingIconEl.innerText = "🌙";
+        document.body.classList.add('night-mode');
+      }
+
+      let dayOfWeek = now.getDay();
+      if (dayOfWeek === 0) dayOfWeek = 7; 
+      dayOfWeekEl.innerText = dayOfWeek;
+
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const diff = now - startOfYear;
+      const oneDay = 1000 * 60 * 60 * 24;
+      const dayOfYear = Math.floor(diff / oneDay);
+      dayOfYearEl.innerText = dayOfYear;
+
+      const dayIndex = (now.getDay() + 6) % 7;
+      now.setDate(now.getDate() - dayIndex + 3);
+      const firstThursday = now.getTime();
+      now.setMonth(0, 1);
+      if (now.getDay() !== 4) {
+        now.setMonth(0, 1 + ((4 - now.getDay() + 7) % 7));
+      }
+      const weekNumber = 1 + Math.ceil((firstThursday - now) / (604800000));
+      weekNumberEl.innerText = weekNumber;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
